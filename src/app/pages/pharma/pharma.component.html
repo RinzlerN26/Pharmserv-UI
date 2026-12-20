@@ -89,6 +89,7 @@
               />
             </div>
           </form>
+          <div *ngIf="formError" class="text-danger">{{ formError }}</div>
         </div>
         <div class="modal-footer">
           <button class="btn btn-secondary" data-bs-dismiss="modal">
