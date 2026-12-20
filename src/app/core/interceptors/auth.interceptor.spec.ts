@@ -1,17 +1,62 @@
+import {
+  HttpClient,
+  provideHttpClient,
+  withInterceptors,
+} from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { HttpInterceptorFn } from '@angular/common/http';
-
+import { Router } from '@angular/router';
 import { authInterceptor } from './auth.interceptor';
 
 describe('authInterceptor', () => {
-  const interceptor: HttpInterceptorFn = (req, next) => 
-    TestBed.runInInjectionContext(() => authInterceptor(req, next));
+  const unauthorized = { status: 401, statusText: 'Unauthorized' };
+  let http: HttpClient;
+  let server: HttpTestingController;
+  let router: jasmine.SpyObj<Router>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    router = jasmine.createSpyObj('Router', ['navigate']);
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+        { provide: Router, useValue: router },
+      ],
+    });
+    http = TestBed.inject(HttpClient);
+    server = TestBed.inject(HttpTestingController);
+    sessionStorage.setItem('token', 'my-token');
   });
 
-  it('should be created', () => {
-    expect(interceptor).toBeTruthy();
+  afterEach(() => {
+    server.verify();
+    sessionStorage.clear();
+  });
+
+  it('should send the token', () => {
+    http.get('/ms/pharma').subscribe();
+
+    const request = server.expectOne('/ms/pharma').request;
+    expect(request.headers.get('Authorization')).toBe('Bearer my-token');
+  });
+
+  it('should clear the session and open sign in on 401', () => {
+    const failed = jasmine.createSpy('failed');
+    http.get('/ms/pharma').subscribe({ error: failed });
+    server.expectOne('/ms/pharma').flush(null, unauthorized);
+
+    expect(sessionStorage.getItem('token')).toBeNull();
+    expect(router.navigate).toHaveBeenCalledWith(['/signin']);
+    expect(failed).toHaveBeenCalled();
+  });
+
+  it('should not redirect when the login itself fails', () => {
+    http.post('/ms/auth/login', {}).subscribe({ error: () => {} });
+    server.expectOne('/ms/auth/login').flush(null, unauthorized);
+
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 });

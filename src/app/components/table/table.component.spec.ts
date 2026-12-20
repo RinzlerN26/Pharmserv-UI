@@ -1,23 +1,22 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TestBed } from '@angular/core/testing';
 import { TableComponent } from './table.component';
 
 describe('TableComponent', () => {
-  let component: TableComponent;
-  let fixture: ComponentFixture<TableComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [TableComponent]
-    })
-    .compileComponents();
-
-    fixture = TestBed.createComponent(TableComponent);
-    component = fixture.componentInstance;
+  it('should show the rows and report which one to delete', () => {
+    const fixture = TestBed.createComponent(TableComponent);
+    const table = fixture.componentInstance;
+    table.displayedColumns = ['Medicine', 'Actions'];
+    table.data = [{ Medicine: 'Paracetamol' }, { Medicine: 'Ibuprofen' }];
+    table.showDeleteUpdate = true;
+    const deleted = jasmine.createSpy('deleted');
+    table.delete.subscribe(deleted);
     fixture.detectChanges();
-  });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+    expect(rows.length).toBe(2);
+    expect(rows[1].textContent).toContain('Ibuprofen');
+
+    rows[1].querySelector('.btn-danger').click();
+    expect(deleted).toHaveBeenCalledOnceWith({ Medicine: 'Ibuprofen' });
   });
 });

@@ -1,16 +1,24 @@
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-
 import { UserService } from './user.service';
 
 describe('UserService', () => {
-  let service: UserService;
+  it('should load the details of one user', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const server = TestBed.inject(HttpTestingController);
+    const received = jasmine.createSpy('received');
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(UserService);
-  });
+    TestBed.inject(UserService).getUserDetails('alice').subscribe(received);
+    server
+      .expectOne((request) => request.url.endsWith('/get-user-details/alice'))
+      .flush({ userName: 'Alice' });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+    expect(received).toHaveBeenCalledOnceWith({ userName: 'Alice' });
   });
 });

@@ -1,29 +1,26 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideStore } from '@ngrx/store';
 import { AppComponent } from './app.component';
+import { reducers } from './reducer';
+import { SessionService } from './services/session.service';
 
 describe('AppComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  it('should restore the session on start', () => {
+    const session = jasmine.createSpyObj('SessionService', ['restoreSession']);
+    TestBed.configureTestingModule({
       imports: [AppComponent],
-    }).compileComponents();
-  });
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideStore(reducers),
+        { provide: SessionService, useValue: session },
+      ],
+    });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
+    TestBed.createComponent(AppComponent);
 
-  it(`should have the 'Pharmserv-UI' title`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.title).toEqual('Pharmserv-UI');
-  });
-
-  it('should render title', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, Pharmserv-UI');
+    expect(session.restoreSession).toHaveBeenCalledTimes(1);
   });
 });

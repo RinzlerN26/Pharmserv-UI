@@ -1,23 +1,24 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { provideStore } from '@ngrx/store';
+import { reducers } from '../../reducer';
 import { HomeComponent } from './home.component';
 
 describe('HomeComponent', () => {
-  let component: HomeComponent;
-  let fixture: ComponentFixture<HomeComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [HomeComponent]
-    })
-    .compileComponents();
-
-    fixture = TestBed.createComponent(HomeComponent);
-    component = fixture.componentInstance;
+  it('should open the medicine page from the start button', () => {
+    const router = jasmine.createSpyObj('Router', ['navigate']);
+    TestBed.configureTestingModule({
+      imports: [HomeComponent],
+      providers: [
+        provideStore(reducers),
+        { provide: Router, useValue: router },
+      ],
+    });
+    const fixture = TestBed.createComponent(HomeComponent);
     fixture.detectChanges();
-  });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    fixture.nativeElement.querySelector('.start-text').click();
+
+    expect(router.navigate).toHaveBeenCalledWith(['/pharma']);
   });
 });
