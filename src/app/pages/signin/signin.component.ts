@@ -79,7 +79,7 @@ export class SigninComponent {
         }
       },
       error: (err) => {
-        this.errorMessage = 'Invalid credentials';
+        this.errorMessage = err.error?.message ?? 'Sign In Failed';
         console.error('Login failed', err);
       },
     });
@@ -96,8 +96,8 @@ export class SigninComponent {
           this.showLogin();
         },
         error: (err) => {
-          this.errorMessage = 'Sign Up Failed';
-          console.error('Login failed', err);
+          this.errorMessage = err.error?.message ?? 'Sign Up Failed';
+          console.error('Sign up failed', err);
         },
       });
   }

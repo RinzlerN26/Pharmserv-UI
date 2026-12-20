@@ -26,6 +26,7 @@ export class PharmaComponent {
   totalPages: number = 0;
   totalItems: number = 0;
   searchTerm: string = '';
+  formError: string = '';
 
   onSearchChange(searchTerm: string): void {
     this.searchTerm = searchTerm;
@@ -105,7 +106,16 @@ export class PharmaComponent {
     this.loadPharmaData();
   }
 
+  private showFormError(err: any, modal: Modal): void {
+    if (err.status === 401) {
+      modal.hide();
+      return;
+    }
+    this.formError = err.error?.message ?? 'Could not save the entry.';
+  }
+
   handleAddEntry() {
+    this.formError = '';
     const modalElement = document.getElementById('addModal');
     if (modalElement) {
       const modal = Modal.getInstance(modalElement) || new Modal(modalElement);
@@ -120,10 +130,11 @@ export class PharmaComponent {
       const pharmaDetails = {
         medicineName: this.newPharmaEntry.Medicine,
         companyName: this.newPharmaEntry.Company,
-        purchaseRate: parseInt(this.newPharmaEntry['Purchase Rate'] || '0', 10),
+        purchaseRate: this.newPharmaEntry['Purchase Rate'] || 0,
         dealerName: this.newPharmaEntry.Dealer,
         expiryDate: this.newPharmaEntry.Expiry,
       };
+      this.formError = '';
       this.pharmaService.addPharmaEntry(pharmaDetails).subscribe({
         next: () => {
           this.loadPharmaData();
@@ -135,12 +146,14 @@ export class PharmaComponent {
         },
         error: (err) => {
           console.error('Failed to add pharma entry', err);
+          this.showFormError(err, modal);
         },
       });
     }
   }
 
   handleUpdateEntry(row: any) {
+    this.formError = '';
     this.selectedRow = { ...row };
     const modalElement = document.getElementById('updateModal');
     if (modalElement) {
@@ -156,11 +169,12 @@ export class PharmaComponent {
       const pharmaDetails = {
         medicineName: this.selectedRow.Medicine,
         companyName: this.selectedRow.Company,
-        purchaseRate: parseInt(this.selectedRow['Purchase Rate'] || '0', 10),
+        purchaseRate: this.selectedRow['Purchase Rate'] || 0,
         dealerName: this.selectedRow.Dealer,
         expiryDate: this.selectedRow.Expiry,
       };
       const pharmaIntId = parseInt(this.selectedRow.pharmaId || '0', 10);
+      this.formError = '';
       this.pharmaService
         .updatePharmaEntry(pharmaIntId, pharmaDetails)
         .subscribe({
@@ -173,7 +187,8 @@ export class PharmaComponent {
             }, 10);
           },
           error: (err) => {
-            console.error('Failed to add pharma entry', err);
+            console.error('Failed to update pharma entry', err);
+            this.showFormError(err, modal);
           },
         });
     }
@@ -187,6 +202,7 @@ export class PharmaComponent {
       },
       error: (err) => {
         console.error('Failed to delete pharma entry', err);
+        alert(err.error?.message ?? 'Could not delete the entry.');
       },
     });
   }
