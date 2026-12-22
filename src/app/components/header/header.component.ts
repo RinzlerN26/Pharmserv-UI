@@ -19,7 +19,7 @@ export class HeaderComponent {
   constructor(
     private authService: AuthService,
     private router: Router,
-    private store: Store<AppState>
+    private store: Store<AppState>,
   ) {
     this.userName$ = this.store.select((state) => state.user.userName);
     this.userEmail$ = this.store.select((state) => state.user.userEmail);
@@ -38,6 +38,10 @@ export class HeaderComponent {
 
   isLoggedIn(): boolean {
     return !!this.authService.getToken();
+  }
+
+  canSeePharma(): boolean {
+    return this.isLoggedIn() && !this.authService.isAdmin();
   }
 
   logout(event: Event) {

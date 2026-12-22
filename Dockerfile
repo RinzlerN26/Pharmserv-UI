@@ -10,10 +10,6 @@ COPY . .
 
 RUN npm run build
 
-FROM alpine:3.20
+FROM caddy:2-alpine
 
-WORKDIR /build-output
-
-COPY --from=build /app/dist/pharmserv-ui/browser .
-
-CMD ["sh", "-c", "echo 'Angular production build completed.' && tail -f /dev/null"]
+COPY --from=build /app/dist/pharmserv-ui/browser /usr/share/caddy
