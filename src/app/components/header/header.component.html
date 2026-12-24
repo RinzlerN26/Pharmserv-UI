@@ -27,14 +27,22 @@
             routerLink="/signin"
             >Welcome</a
           >
-          <a
-            class="nav-link active"
-            *ngIf="isUserIdPresent()"
-            (click)="logout($event)"
-            href="#"
-            title="Sign Out"
-            >Welcome {{ (userName$ | async) || "Signed In" }}</a
+          <span class="nav-link active" *ngIf="isUserIdPresent()"
+            >Welcome {{ (userName$ | async) || "Signed In" }}</span
           >
+        </li>
+        <li
+          class="nav-item d-flex align-items-center ms-lg-2"
+          *ngIf="isUserIdPresent()"
+        >
+          <button
+            type="button"
+            class="sign-out-btn px-2 py-1"
+            title="Sign Out"
+            (click)="logout($event)"
+          >
+            Sign Out
+          </button>
         </li>
       </ul>
     </div>
