@@ -27,6 +27,7 @@ export class PharmaComponent {
   totalItems: number = 0;
   searchTerm: string = '';
   formError: string = '';
+  loadError: string = '';
 
   onSearchChange(searchTerm: string): void {
     this.searchTerm = searchTerm;
@@ -59,27 +60,28 @@ export class PharmaComponent {
 
   selectedRow: any = {};
 
-  newPharmaEntry: any = {
-    Medicine: '',
-    Company: '',
-    'Purchase Rate': '',
-    Dealer: '',
-    Expiry: '',
-  };
+  newPharmaEntry: any = this.emptyEntry();
 
   formFields: any = [
     { label: 'Medicine', key: 'Medicine', type: 'text' },
     { label: 'Company', key: 'Company', type: 'text' },
     { label: 'Purchase Rate', key: 'Purchase Rate', type: 'text' },
     { label: 'Dealer', key: 'Dealer', type: 'text' },
-    { label: 'Expiry', key: 'Expiry', type: 'text' },
+    { label: 'Expiry', key: 'Expiry', type: 'date' },
   ];
 
   loadPharmaData(): void {
+    this.loadError = '';
     this.pharmaService
       .getPharmaEntries(this.currentPage, this.pageSize, this.searchTerm)
       .subscribe({
         next: (response) => {
+          if (response.content.length === 0 && this.currentPage > 1) {
+            this.currentPage = Math.max(response.totalPages, 1);
+            this.loadPharmaData();
+            return;
+          }
+
           this.pharmaData = response.content.map(
             (item: any, index: number) => ({
               Id: (this.currentPage - 1) * this.pageSize + index + 1,
@@ -98,12 +100,23 @@ export class PharmaComponent {
 
         error: (err) => {
           console.error('Failed to load pharma data', err);
+          this.loadError = err.error?.message ?? 'Could not load the entries.';
         },
       });
   }
 
   ngOnInit() {
     this.loadPharmaData();
+  }
+
+  private emptyEntry() {
+    return {
+      Medicine: '',
+      Company: '',
+      'Purchase Rate': '',
+      Dealer: '',
+      Expiry: '',
+    };
   }
 
   private showFormError(err: any, modal: Modal): void {
@@ -137,6 +150,7 @@ export class PharmaComponent {
       this.formError = '';
       this.pharmaService.addPharmaEntry(pharmaDetails).subscribe({
         next: () => {
+          this.newPharmaEntry = this.emptyEntry();
           this.loadPharmaData();
           alert('Entry Added Successfully.');
           (document.activeElement as HTMLElement)?.blur();
@@ -195,6 +209,10 @@ export class PharmaComponent {
   }
 
   handleDeleteEntry(row: any) {
+    if (!confirm(`Delete "${row.Medicine}"? This cannot be undone.`)) {
+      return;
+    }
+
     const pharmaIntId = parseInt(row.pharmaId || '0', 10);
     this.pharmaService.deletePharmaEntry(pharmaIntId).subscribe({
       next: () => {

@@ -4,6 +4,7 @@ import { AuthService } from '../../services/auth.service';
 import { Router, RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { AppState } from '../../reducer';
+import { revertUserDetails } from '../../actions/user.actions';
 import { Observable } from 'rxjs';
 @Component({
   selector: 'app-header',
@@ -47,6 +48,7 @@ export class HeaderComponent {
   logout(event: Event) {
     event.preventDefault();
     sessionStorage.clear();
+    this.store.dispatch(revertUserDetails());
     this.router.navigate(['/signin']);
   }
 }

@@ -1,20 +1,145 @@
 <div class="admin-container px-3 py-3">
-
-  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
-
+  <div
+    class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3"
+  >
     <div>
       <h4 class="mb-1">Admin Dashboard</h4>
       <span class="text-muted">Manage registered users</span>
     </div>
 
-    <app-search placeholder="Search users..." [debounceTime]="400" (searchChange)="onSearchChange($event)"></app-search>
-
+    <div class="d-flex align-items-center gap-2">
+      <app-search
+        placeholder="Search users..."
+        [debounceTime]="400"
+        (searchChange)="onSearchChange($event)"
+      ></app-search>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm text-nowrap"
+        (click)="handleAddUser()"
+      >
+        Add User
+      </button>
+    </div>
   </div>
 
-  <app-table [displayedColumns]="columns" [data]="users"></app-table>
+  <div
+    *ngIf="loadError"
+    class="alert alert-danger d-flex justify-content-between align-items-center"
+    role="alert"
+  >
+    <span>{{ loadError }}</span>
+    <button
+      type="button"
+      class="btn btn-outline-danger btn-sm"
+      (click)="loadUsers()"
+    >
+      Retry
+    </button>
+  </div>
 
-  <app-pagination [currentPage]="currentPage" [totalPages]="totalPages" [totalItems]="totalItems" [pageSize]="pageSize"
-    [pageSizeOptions]="[10, 20, 50]" (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)">
+  <app-table
+    [displayedColumns]="columns"
+    [data]="users"
+    [showDeleteUpdate]="true"
+    [showUpdate]="false"
+    (delete)="handleDeleteUser($event)"
+  ></app-table>
+
+  <app-pagination
+    [currentPage]="currentPage"
+    [totalPages]="totalPages"
+    [totalItems]="totalItems"
+    [pageSize]="pageSize"
+    [pageSizeOptions]="[10, 20, 50]"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)"
+  >
   </app-pagination>
 
+  <div class="modal fade" id="addUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add User</h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <form>
+            <div class="mb-3">
+              <label for="new-user-id" class="form-label">User Id</label>
+              <input
+                type="text"
+                class="form-control"
+                id="new-user-id"
+                name="userId"
+                [(ngModel)]="newUser.userId"
+              />
+            </div>
+            <div class="mb-3">
+              <label for="new-user-name" class="form-label">Name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="new-user-name"
+                name="userName"
+                [(ngModel)]="newUser.userName"
+              />
+            </div>
+            <div class="mb-3">
+              <label for="new-user-email" class="form-label">Email</label>
+              <input
+                type="email"
+                class="form-control"
+                id="new-user-email"
+                name="userEmail"
+                [(ngModel)]="newUser.userEmail"
+              />
+            </div>
+            <div class="mb-3">
+              <label for="new-user-pass" class="form-label">Password</label>
+              <input
+                type="password"
+                class="form-control"
+                id="new-user-pass"
+                name="userPass"
+                autocomplete="new-password"
+                [(ngModel)]="newUser.userPass"
+              />
+            </div>
+            <div class="mb-3">
+              <label for="new-user-role" class="form-label">Role</label>
+              <select
+                class="form-select"
+                id="new-user-role"
+                name="role"
+                [(ngModel)]="newUser.role"
+              >
+                <option value="USER">User</option>
+                <option value="ADMIN">Admin</option>
+              </select>
+            </div>
+          </form>
+          <div *ngIf="formError" class="text-danger">{{ formError }}</div>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Cancel
+          </button>
+          <button type="button" class="btn btn-primary" (click)="addUser()">
+            Add
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

@@ -6,13 +6,14 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { reducers } from './reducer';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { environment } from '../environments/environment';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideStore(reducers),
-    provideStoreDevtools(),
+    environment.production ? [] : provideStoreDevtools(),
     provideHttpClient(withInterceptors([authInterceptor])),
   ],
 };

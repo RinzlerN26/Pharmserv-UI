@@ -11,6 +11,7 @@ export class TableComponent {
   @Input() displayedColumns: string[] = [];
   @Input() data: any[] = [];
   @Input() showDeleteUpdate: boolean = false;
+  @Input() showUpdate: boolean = true;
   @Output() delete = new EventEmitter<any>();
   @Output() update = new EventEmitter<any>();
 

@@ -9,6 +9,8 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { provideStore } from '@ngrx/store';
+import { reducers } from '../../reducer';
 import { authInterceptor } from './auth.interceptor';
 
 describe('authInterceptor', () => {
@@ -23,6 +25,7 @@ describe('authInterceptor', () => {
       providers: [
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
+        provideStore(reducers),
         { provide: Router, useValue: router },
       ],
     });

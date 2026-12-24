@@ -5,8 +5,25 @@
       (searchChange)="onSearchChange($event)"
     >
     </app-search>
-    <button class="btn btn-primary btn-sm mx-1" (click)="handleAddEntry()">
+    <button
+      class="btn btn-primary btn-sm mx-1 text-nowrap"
+      (click)="handleAddEntry()"
+    >
       Add New Entry
+    </button>
+  </div>
+  <div
+    *ngIf="loadError"
+    class="alert alert-danger d-flex justify-content-between align-items-center"
+    role="alert"
+  >
+    <span>{{ loadError }}</span>
+    <button
+      type="button"
+      class="btn btn-outline-danger btn-sm"
+      (click)="loadPharmaData()"
+    >
+      Retry
     </button>
   </div>
   <app-table
@@ -39,14 +56,14 @@
         </div>
         <div class="modal-body">
           <form>
-            <div class="mb-3" *ngFor="let field of formFields">
-              <label [for]="field.key" class="form-label">{{
+            <div class="mb-3" *ngFor="let field of formFields; let i = index">
+              <label [for]="'add-field-' + i" class="form-label">{{
                 field.label
               }}</label>
               <input
                 [type]="field.type"
                 class="form-control"
-                [id]="field.key"
+                [id]="'add-field-' + i"
                 [name]="field.key"
                 [(ngModel)]="newPharmaEntry[field.key]"
               />
@@ -58,7 +75,13 @@
           <button class="btn btn-secondary" data-bs-dismiss="modal">
             Cancel
           </button>
-          <button class="btn btn-primary" (click)="addEntry()">Add</button>
+          <button
+            class="btn btn-primary"
+            [disabled]="!newPharmaEntry.Expiry"
+            (click)="addEntry()"
+          >
+            Add
+          </button>
         </div>
       </div>
     </div>
@@ -76,14 +99,14 @@
         </div>
         <div class="modal-body">
           <form>
-            <div class="mb-3" *ngFor="let field of formFields">
-              <label [for]="field.key" class="form-label">{{
+            <div class="mb-3" *ngFor="let field of formFields; let i = index">
+              <label [for]="'update-field-' + i" class="form-label">{{
                 field.label
               }}</label>
               <input
                 [type]="field.type"
                 class="form-control"
-                [id]="field.key"
+                [id]="'update-field-' + i"
                 [name]="field.key"
                 [(ngModel)]="selectedRow[field.key]"
               />
@@ -95,7 +118,11 @@
           <button class="btn btn-secondary" data-bs-dismiss="modal">
             Cancel
           </button>
-          <button class="btn btn-primary" (click)="updateEntry()">
+          <button
+            class="btn btn-primary"
+            [disabled]="!selectedRow.Expiry"
+            (click)="updateEntry()"
+          >
             Update
           </button>
         </div>
