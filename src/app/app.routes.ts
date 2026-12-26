@@ -1,7 +1,8 @@
 import { Routes } from '@angular/router';
 import { HomeComponent } from './pages/home/home.component';
 import { SigninComponent } from './pages/signin/signin.component';
-import { PharmaComponent } from './pages/pharma/pharma.component';
+import { MedicinesComponent } from './pages/medicines/medicines.component';
+import { MedicineDetailComponent } from './pages/medicine-detail/medicine-detail.component';
 import { AdminComponent } from './pages/admin/admin.component';
 import { authGuard } from './guard/auth.guard';
 import { adminGuard } from './guard/admin.guard';
@@ -17,7 +18,12 @@ export const routes: Routes = [
   { path: 'signin', component: SigninComponent },
   {
     path: 'pharma',
-    component: PharmaComponent,
+    component: MedicinesComponent,
+    canActivate: [authGuard, userGuard],
+  },
+  {
+    path: 'pharma/:id',
+    component: MedicineDetailComponent,
     canActivate: [authGuard, userGuard],
   },
 ];

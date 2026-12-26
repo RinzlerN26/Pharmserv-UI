@@ -41,8 +41,7 @@
   <app-table
     [displayedColumns]="columns"
     [data]="users"
-    [showDeleteUpdate]="true"
-    [showUpdate]="false"
+    [showDelete]="true"
     (delete)="handleDeleteUser($event)"
   ></app-table>
 

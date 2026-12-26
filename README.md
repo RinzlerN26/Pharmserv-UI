@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/RinzlerN26/Pharmserv-UI/actions/workflows/ci.yml/badge.svg)](https://github.com/RinzlerN26/Pharmserv-UI/actions/workflows/ci.yml)
 
-Angular frontend for the Pharmserv pharmaceutical entry management application.
+Angular frontend for the Pharmserv pharmacy inventory application.
 
 ## Built With
 

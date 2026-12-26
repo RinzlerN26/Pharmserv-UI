@@ -1,0 +1,53 @@
+<app-modal-form
+  [heading]="batchId === null ? 'Add Batch' : 'Edit Batch'"
+  (submitted)="save()"
+>
+  <div class="mb-3">
+    <label for="batch-number" class="form-label">Batch number</label>
+    <input
+      type="text"
+      class="form-control"
+      id="batch-number"
+      [(ngModel)]="details.batchNumber"
+    />
+  </div>
+  <div class="mb-3">
+    <label for="batch-dealer" class="form-label">Dealer</label>
+    <input
+      type="text"
+      class="form-control"
+      id="batch-dealer"
+      [(ngModel)]="details.dealerName"
+    />
+  </div>
+  <div class="mb-3">
+    <label for="batch-rate" class="form-label">Purchase rate (₹)</label>
+    <input
+      type="number"
+      class="form-control"
+      id="batch-rate"
+      min="0.01"
+      step="0.01"
+      [(ngModel)]="details.purchaseRate"
+    />
+  </div>
+  <div class="mb-3">
+    <label for="batch-expiry" class="form-label">Expiry</label>
+    <input
+      type="date"
+      class="form-control"
+      id="batch-expiry"
+      [(ngModel)]="details.expiryDate"
+    />
+  </div>
+  <div class="mb-3" *ngIf="batchId === null">
+    <label for="batch-quantity" class="form-label">Quantity</label>
+    <input
+      type="number"
+      class="form-control"
+      id="batch-quantity"
+      min="1"
+      [(ngModel)]="quantity"
+    />
+  </div>
+</app-modal-form>

@@ -7,7 +7,7 @@ describe('TableComponent', () => {
     const table = fixture.componentInstance;
     table.displayedColumns = ['Medicine', 'Actions'];
     table.data = [{ Medicine: 'Paracetamol' }, { Medicine: 'Ibuprofen' }];
-    table.showDeleteUpdate = true;
+    table.showDelete = true;
     const deleted = jasmine.createSpy('deleted');
     table.delete.subscribe(deleted);
     fixture.detectChanges();

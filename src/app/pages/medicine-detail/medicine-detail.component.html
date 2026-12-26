@@ -1,0 +1,172 @@
+<div class="px-3 py-3">
+  <a routerLink="/pharma">&larr; All medicines</a>
+
+  <div
+    *ngIf="loadError"
+    class="alert alert-danger d-flex justify-content-between align-items-center mt-3"
+    role="alert"
+  >
+    <span>{{ loadError }}</span>
+    <button
+      type="button"
+      class="btn btn-outline-danger btn-sm"
+      (click)="reload()"
+    >
+      Retry
+    </button>
+  </div>
+
+  <ng-container *ngIf="medicine">
+    <div
+      class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 my-3"
+    >
+      <div>
+        <h4 class="mb-1">
+          {{ medicine.name }}
+          <span *ngIf="medicine.lowStock" class="badge text-bg-warning fs-6"
+            >Low stock</span
+          >
+        </h4>
+        <div class="text-muted">{{ medicine.companyName }}</div>
+        <div>
+          <strong>{{ medicine.sellableStock }}</strong> can be sold,
+          <strong>{{ medicine.totalStock }}</strong> in total. Low stock limit:
+          {{ medicine.lowStockLimit }}.
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <button
+          type="button"
+          class="btn btn-success btn-sm"
+          (click)="medicineForm.open(medicine)"
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger btn-sm"
+          (click)="deleteMedicine(medicine)"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h5 class="mb-0">Batches</h5>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        (click)="batchForm.open()"
+      >
+        Add Batch
+      </button>
+    </div>
+    <p *ngIf="batches.length === 0" class="text-muted">
+      No batches yet. Add one to start tracking stock.
+    </p>
+    <div *ngIf="batches.length > 0" class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Batch</th>
+            <th>Dealer</th>
+            <th>Purchase Rate</th>
+            <th>Expiry</th>
+            <th>Quantity</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let batch of batches">
+            <td>{{ batch.batchNumber }}</td>
+            <td>{{ batch.dealerName }}</td>
+            <td>₹{{ batch.purchaseRate | number: "1.2-2" }}</td>
+            <td class="text-nowrap">
+              {{ batch.expiryDate | date: "dd MMM yyyy" }}
+              <span
+                *ngIf="expiryBadge(batch.daysToExpiry) as badge"
+                class="badge"
+                [ngClass]="badge.style"
+                >{{ badge.text }}</span
+              >
+            </td>
+            <td>{{ batch.quantity }}</td>
+            <td>
+              <div class="d-flex gap-2">
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  (click)="stockForm.open(batch)"
+                >
+                  Stock
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-success btn-sm"
+                  (click)="batchForm.open(batch)"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger btn-sm"
+                  (click)="deleteBatch(batch)"
+                >
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h5 class="mt-4">Stock History</h5>
+    <p *ngIf="history.length === 0" class="text-muted">No stock changes yet.</p>
+    <div *ngIf="history.length > 0" class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>When</th>
+            <th>Batch</th>
+            <th>Type</th>
+            <th>Change</th>
+            <th>Stock After</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let movement of history">
+            <td class="text-nowrap">
+              {{ movement.createdAt | date: "dd MMM yyyy, h:mm a" }}
+            </td>
+            <td>{{ movement.batchNumber }}</td>
+            <td>{{ movementLabels[movement.type] }}</td>
+            <td>
+              {{ movement.quantityChange > 0 ? "+" : ""
+              }}{{ movement.quantityChange }}
+            </td>
+            <td>{{ movement.quantityAfter }}</td>
+            <td>{{ movement.reason || "–" }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <app-pagination
+      [currentPage]="historyPage"
+      [totalPages]="historyTotalPages"
+      [totalItems]="historyTotalItems"
+      [pageSize]="historySize"
+      (pageChange)="onHistoryPageChange($event)"
+      (pageSizeChange)="onHistorySizeChange($event)"
+    ></app-pagination>
+  </ng-container>
+
+  <app-medicine-form #medicineForm (saved)="reload()"></app-medicine-form>
+  <app-batch-form
+    #batchForm
+    [medicineId]="medicineId"
+    (saved)="reload()"
+  ></app-batch-form>
+  <app-stock-form #stockForm (saved)="reload()"></app-stock-form>
+</div>

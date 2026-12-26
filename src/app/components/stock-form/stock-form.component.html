@@ -1,0 +1,35 @@
+<app-modal-form heading="Change Stock" (submitted)="save()">
+  <p *ngIf="batch">
+    Batch <strong>{{ batch.batchNumber }}</strong> has
+    <strong>{{ batch.quantity }}</strong> in stock.
+  </p>
+  <div class="mb-3">
+    <label for="stock-action" class="form-label">What happened?</label>
+    <select class="form-select" id="stock-action" [(ngModel)]="action">
+      <option value="received">New stock received</option>
+      <option value="remove">
+        Remove stock (damaged, expired, miscounted)
+      </option>
+      <option value="add">Add stock back (miscounted)</option>
+    </select>
+  </div>
+  <div class="mb-3">
+    <label for="stock-quantity" class="form-label">Quantity</label>
+    <input
+      type="number"
+      class="form-control"
+      id="stock-quantity"
+      min="1"
+      [(ngModel)]="quantity"
+    />
+  </div>
+  <div class="mb-3" *ngIf="action !== 'received'">
+    <label for="stock-reason" class="form-label">Reason</label>
+    <input
+      type="text"
+      class="form-control"
+      id="stock-reason"
+      [(ngModel)]="reason"
+    />
+  </div>
+</app-modal-form>

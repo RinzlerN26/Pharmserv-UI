@@ -1,0 +1,37 @@
+<app-modal-form
+  [heading]="medicineId === null ? 'Add Medicine' : 'Edit Medicine'"
+  (submitted)="save()"
+>
+  <div class="mb-3">
+    <label for="medicine-name" class="form-label">Medicine</label>
+    <input
+      type="text"
+      class="form-control"
+      id="medicine-name"
+      [(ngModel)]="details.name"
+    />
+  </div>
+  <div class="mb-3">
+    <label for="medicine-company" class="form-label">Company</label>
+    <input
+      type="text"
+      class="form-control"
+      id="medicine-company"
+      [(ngModel)]="details.companyName"
+    />
+  </div>
+  <div class="mb-3">
+    <label for="medicine-limit" class="form-label">Low stock limit</label>
+    <input
+      type="number"
+      class="form-control"
+      id="medicine-limit"
+      min="0"
+      aria-describedby="medicine-limit-help"
+      [(ngModel)]="details.lowStockLimit"
+    />
+    <div id="medicine-limit-help" class="form-text">
+      You see a warning when stock reaches this number.
+    </div>
+  </div>
+</app-modal-form>

@@ -1,0 +1,91 @@
+<div class="px-3 py-3">
+  <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+    <app-search
+      placeholder="Search medicine, company or dealer..."
+      (searchChange)="onSearchChange($event)"
+    ></app-search>
+    <button
+      type="button"
+      class="btn btn-primary btn-sm text-nowrap"
+      (click)="medicineForm.open()"
+    >
+      Add Medicine
+    </button>
+  </div>
+
+  <div
+    *ngIf="loadError"
+    class="alert alert-danger d-flex justify-content-between align-items-center"
+    role="alert"
+  >
+    <span>{{ loadError }}</span>
+    <button
+      type="button"
+      class="btn btn-outline-danger btn-sm"
+      (click)="loadMedicines()"
+    >
+      Retry
+    </button>
+  </div>
+
+  <ng-container *ngIf="medicines">
+    <p *ngIf="medicines.length === 0" class="text-muted text-center py-5">
+      {{
+        searchTerm
+          ? "No medicines match your search."
+          : "No medicines yet. Add your first one."
+      }}
+    </p>
+
+    <div *ngIf="medicines.length > 0" class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Medicine</th>
+            <th>Company</th>
+            <th>Stock</th>
+            <th>Nearest Expiry</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let medicine of medicines">
+            <td>
+              <a [routerLink]="['/pharma', medicine.id]">{{ medicine.name }}</a>
+            </td>
+            <td>{{ medicine.companyName }}</td>
+            <td>
+              {{ medicine.totalStock }}
+              <span *ngIf="medicine.lowStock" class="badge text-bg-warning ms-1"
+                >Low stock</span
+              >
+              <div
+                *ngIf="medicine.totalStock > medicine.sellableStock"
+                class="small text-danger"
+              >
+                {{ medicine.totalStock - medicine.sellableStock }} cannot be
+                sold
+              </div>
+            </td>
+            <td class="text-nowrap">
+              {{ (medicine.nearestExpiry | date: "dd MMM yyyy") || "–" }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+
+  <app-pagination
+    [currentPage]="currentPage"
+    [totalPages]="totalPages"
+    [totalItems]="totalItems"
+    [pageSize]="pageSize"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)"
+  ></app-pagination>
+
+  <app-medicine-form
+    #medicineForm
+    (saved)="openMedicine($event)"
+  ></app-medicine-form>
+</div>
