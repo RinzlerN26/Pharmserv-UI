@@ -90,6 +90,7 @@ export class SellFormComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const isRetry = this.unconfirmed;
     this.unconfirmed = true;
     const request = this.saleService
       .sell(this.idempotencyKey, {
@@ -97,7 +98,7 @@ export class SellFormComponent implements OnInit, OnDestroy {
         quantity: this.quantity,
         unitPrice: this.unitPrice,
       })
-      .pipe(catchError((err) => this.onSellError(err)));
+      .pipe(catchError((err) => this.onSellError(err, isRetry)));
 
     this.modal.save(request, (sale) => {
       this.unconfirmed = false;
@@ -105,9 +106,11 @@ export class SellFormComponent implements OnInit, OnDestroy {
     });
   }
 
-  private onSellError(err: any) {
-    this.unconfirmed = err.status === 0 || err.status >= 500;
-    if (this.unconfirmed) {
+  private onSellError(err: any, isRetry: boolean) {
+    const unknownResult = err.status === 0 || err.status >= 500;
+    const settled = [404, 409, 422].includes(err.status);
+    this.unconfirmed = unknownResult || (isRetry && !settled);
+    if (unknownResult) {
       return this.failWith(
         'Could not confirm the sale. Press Sell again, it will not be sold twice.',
       );
