@@ -16,6 +16,24 @@
     </button>
   </div>
 
+  <div
+    *ngIf="lastSale"
+    class="alert alert-success alert-dismissible mt-3"
+    role="status"
+  >
+    Sold {{ lastSale.quantity }} for ₹{{ lastSale.total | number: "1.2-2" }}.
+    Batches used:
+    <span *ngFor="let item of lastSale.items; let last = last"
+      >{{ item.batchNumber }} ({{ item.quantity }}){{ last ? "." : ", " }}</span
+    >
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="lastSale = null"
+    ></button>
+  </div>
+
   <ng-container *ngIf="medicine">
     <div
       class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 my-3"
@@ -35,6 +53,14 @@
         </div>
       </div>
       <div class="d-flex gap-2">
+        <button
+          type="button"
+          class="btn btn-primary btn-sm"
+          [disabled]="medicine.sellableStock === 0"
+          (click)="sellForm.open(medicine)"
+        >
+          Sell
+        </button>
         <button
           type="button"
           class="btn btn-success btn-sm"
@@ -168,5 +194,6 @@
     [medicineId]="medicineId"
     (saved)="reload()"
   ></app-batch-form>
+  <app-sell-form #sellForm (sold)="onSold($event)"></app-sell-form>
   <app-stock-form #stockForm (saved)="reload()"></app-stock-form>
 </div>

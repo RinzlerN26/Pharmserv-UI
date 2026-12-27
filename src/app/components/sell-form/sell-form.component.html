@@ -1,0 +1,53 @@
+<app-modal-form heading="Sell Medicine" submitLabel="Sell" (submitted)="save()">
+  <p *ngIf="medicine">
+    <strong>{{ medicine.name }}</strong> has
+    <strong>{{ medicine.sellableStock }}</strong> available to sell.
+  </p>
+  <div class="mb-3">
+    <label for="sell-quantity" class="form-label">Quantity</label>
+    <input
+      type="number"
+      class="form-control"
+      id="sell-quantity"
+      min="1"
+      [(ngModel)]="quantity"
+      (ngModelChange)="onQuantityChange()"
+    />
+  </div>
+  <div class="mb-3">
+    <label for="sell-price" class="form-label"
+      >Selling price per unit (₹)</label
+    >
+    <input
+      type="number"
+      class="form-control"
+      id="sell-price"
+      min="0.01"
+      step="0.01"
+      [(ngModel)]="unitPrice"
+    />
+  </div>
+  <div *ngIf="previewError" class="text-danger mb-3" role="status">
+    {{ previewError }}
+  </div>
+  <div *ngIf="preview.length > 0" class="mb-3">
+    <div class="form-label">Batches to be used (earliest expiry first)</div>
+    <ul class="list-group">
+      <li
+        *ngFor="let item of preview"
+        class="list-group-item d-flex justify-content-between"
+      >
+        <span>
+          {{ item.batchNumber }}
+          <span class="text-muted small"
+            >expires {{ item.expiryDate | date: "dd MMM yyyy" }}</span
+          >
+        </span>
+        <strong>{{ item.quantity }}</strong>
+      </li>
+    </ul>
+  </div>
+  <p *ngIf="quantity && unitPrice" class="mb-2">
+    Total: <strong>₹{{ quantity * unitPrice | number: "1.2-2" }}</strong>
+  </p>
+</app-modal-form>

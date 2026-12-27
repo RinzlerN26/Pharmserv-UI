@@ -19,6 +19,9 @@
             >Pharmaceuticals</a
           >
         </li>
+        <li class="nav-item" *ngIf="canSeePharma()">
+          <a class="nav-link active" routerLink="/sales">Sales</a>
+        </li>
         <li class="nav-item">
           <a
             class="nav-link active"

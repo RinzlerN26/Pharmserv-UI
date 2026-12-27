@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BatchFormComponent } from '../../components/batch-form/batch-form.component';
 import { MedicineFormComponent } from '../../components/medicine-form/medicine-form.component';
 import { PaginationComponent } from '../../components/pagination/pagination.component';
+import { SellFormComponent } from '../../components/sell-form/sell-form.component';
 import { StockFormComponent } from '../../components/stock-form/stock-form.component';
 import {
   Batch,
@@ -11,6 +12,7 @@ import {
   MedicineService,
   StockMovement,
 } from '../../services/medicine.service';
+import { Sale } from '../../services/sale.service';
 
 @Component({
   selector: 'app-medicine-detail',
@@ -20,6 +22,7 @@ import {
     BatchFormComponent,
     MedicineFormComponent,
     PaginationComponent,
+    SellFormComponent,
     StockFormComponent,
   ],
   templateUrl: './medicine-detail.component.html',
@@ -29,6 +32,7 @@ export class MedicineDetailComponent implements OnInit {
   medicine: Medicine | null = null;
   batches: Batch[] = [];
   loadError: string = '';
+  lastSale: Sale | null = null;
 
   history: StockMovement[] = [];
   historyPage: number = 1;
@@ -79,6 +83,11 @@ export class MedicineDetailComponent implements OnInit {
         },
         error: (err) => this.showLoadError(err),
       });
+  }
+
+  onSold(sale: Sale): void {
+    this.lastSale = sale;
+    this.reload();
   }
 
   onHistoryPageChange(page: number): void {

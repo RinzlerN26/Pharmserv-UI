@@ -1,0 +1,74 @@
+<div class="px-3 py-3">
+  <h4 class="mb-3">Sales</h4>
+
+  <div
+    *ngIf="loadError"
+    class="alert alert-danger d-flex justify-content-between align-items-center"
+    role="alert"
+  >
+    <span>{{ loadError }}</span>
+    <button
+      type="button"
+      class="btn btn-outline-danger btn-sm"
+      (click)="loadSales()"
+    >
+      Retry
+    </button>
+  </div>
+
+  <ng-container *ngIf="sales">
+    <p *ngIf="sales.length === 0" class="text-muted text-center py-5">
+      No sales yet. Open a medicine and press Sell.
+    </p>
+
+    <div *ngIf="sales.length > 0" class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Sale</th>
+            <th>When</th>
+            <th>Medicine</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Total</th>
+            <th>Batches Used</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let sale of sales">
+            <td>#{{ sale.id }}</td>
+            <td class="text-nowrap">
+              {{ sale.createdAt | date: "dd MMM yyyy, h:mm a" }}
+            </td>
+            <td>
+              <a [routerLink]="['/pharma', sale.medicineId]">{{
+                sale.medicineName
+              }}</a>
+              <div class="small text-muted">{{ sale.companyName }}</div>
+            </td>
+            <td>{{ sale.quantity }}</td>
+            <td>₹{{ sale.unitPrice | number: "1.2-2" }}</td>
+            <td>₹{{ sale.total | number: "1.2-2" }}</td>
+            <td class="text-nowrap">
+              <div *ngFor="let item of sale.items">
+                {{ item.batchNumber }}: {{ item.quantity }}
+                <span class="small text-muted"
+                  >(expiry {{ item.expiryDate | date: "dd MMM yyyy" }})</span
+                >
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+
+  <app-pagination
+    [currentPage]="currentPage"
+    [totalPages]="totalPages"
+    [totalItems]="totalItems"
+    [pageSize]="pageSize"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)"
+  ></app-pagination>
+</div>

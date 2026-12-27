@@ -19,6 +19,7 @@ import { Modal } from 'bootstrap';
 })
 export class ModalFormComponent implements OnDestroy {
   @Input() heading: string = '';
+  @Input() submitLabel: string = 'Save';
   @Output() submitted = new EventEmitter<void>();
 
   @ViewChild('modal') private modalElement!: ElementRef<HTMLElement>;
